@@ -14,17 +14,20 @@
     /* ─── Base tokens — Blue & White ─────────────────────── */
     :root {
       --logo-blue: #5890f0;
-      --bg: #eef4fc;
-      --bg-canvas: #e4edfb;
-      --surface: #dce8fb;
-      --surface-hover: #cfdcf8;
-      --border: rgba(88, 144, 240, 0.22);
-      --border-solid: rgba(88, 144, 240, 0.42);
-      --glass-fill: rgba(237, 245, 255, 0.62);
-      --glass-fill-strong: rgba(220, 234, 255, 0.78);
-      --glass-border: rgba(88, 144, 240, 0.45);
-      --glass-blur: 20px;
-      --glass-shadow: 0 10px 36px rgba(29, 78, 216, 0.1), 0 1px 0 rgba(88, 144, 240, 0.12) inset;
+      /* Soft blue canvas so frosted panels read as glass, not flat white */
+      --bg: #c8daf4;
+      --bg-canvas: #b8ccf0;
+      --surface: #d4e4fa;
+      --surface-hover: #c5d9f8;
+      --border: rgba(37, 99, 235, 0.12);
+      --border-solid: rgba(37, 99, 235, 0.18);
+      /* Bluish translucent fills — tint carries the glass look */
+      --glass-tint: rgba(232, 241, 255, 0.58);
+      --glass-tint-strong: rgba(214, 230, 255, 0.72);
+      --glass-edge: rgba(255, 255, 255, 0.72);
+      --glass-blur: 24px;
+      --glass-saturate: 1.35;
+      --glass-shadow: 0 12px 40px rgba(29, 78, 216, 0.11);
       --text: #0b1120;
       --text-soft: #111827;
       --text-dim: #4b5563;
@@ -43,17 +46,18 @@
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #070d1a;
-        --bg-canvas: #0a1224;
-        --surface: #0f1a2e;
-        --surface-hover: #152238;
-        --border: rgba(88, 144, 240, 0.2);
-        --border-solid: rgba(88, 144, 240, 0.32);
-        --glass-fill: rgba(12, 20, 38, 0.72);
-        --glass-fill-strong: rgba(18, 30, 52, 0.85);
-        --glass-border: rgba(88, 144, 240, 0.38);
-        --glass-blur: 22px;
-        --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(88, 144, 240, 0.1) inset;
+        --bg: #0a1424;
+        --bg-canvas: #0c1830;
+        --surface: #122038;
+        --surface-hover: #1a2d4a;
+        --border: rgba(148, 163, 184, 0.2);
+        --border-solid: rgba(96, 165, 250, 0.2);
+        --glass-tint: rgba(28, 45, 78, 0.52);
+        --glass-tint-strong: rgba(36, 58, 96, 0.68);
+        --glass-edge: rgba(255, 255, 255, 0.08);
+        --glass-blur: 26px;
+        --glass-saturate: 1.2;
+        --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.38);
         --text: #e5e7eb;
         --text-soft: #e5e7eb;
         --text-dim: #9ca3af;
@@ -73,10 +77,16 @@
         background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 50%, #7c3aed 100%);
       }
       .welcome-icon-wrap img {
-        background: var(--glass-fill-strong);
+        background: var(--glass-tint-strong);
       }
       .chat-scroll {
         background: transparent;
+      }
+      .shell {
+        background:
+          radial-gradient(ellipse 80% 65% at 10% 12%, rgba(59, 130, 246, 0.22), transparent 58%),
+          radial-gradient(ellipse 70% 55% at 90% 88%, rgba(88, 144, 240, 0.16), transparent 55%),
+          linear-gradient(165deg, var(--bg-canvas) 0%, var(--bg) 100%);
       }
     }
 
@@ -96,9 +106,10 @@
       overflow: hidden;
       position: relative;
       background:
-        radial-gradient(ellipse 90% 65% at 8% -5%, rgba(88, 144, 240, 0.18), transparent 52%),
-        radial-gradient(ellipse 75% 55% at 96% 102%, rgba(29, 78, 216, 0.12), transparent 48%),
-        linear-gradient(165deg, var(--bg-canvas) 0%, var(--bg) 45%, var(--bg-canvas) 100%);
+        radial-gradient(ellipse 85% 70% at 12% 8%, rgba(136, 186, 255, 0.55), transparent 58%),
+        radial-gradient(ellipse 70% 60% at 88% 92%, rgba(88, 144, 240, 0.4), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255, 255, 255, 0.35), transparent 70%),
+        linear-gradient(160deg, var(--bg-canvas) 0%, var(--bg) 50%, #d0e0f8 100%);
     }
     @supports not (height: 100dvh) {
       .shell { height: calc(var(--vh, 1vh) * 100); }
@@ -111,10 +122,10 @@
       flex-direction: column;
       align-items: center;
       padding-top: 0.9rem;
-      background: var(--glass-fill);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border-right: 1px solid var(--glass-border);
+      background: var(--glass-tint);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      box-shadow: inset -1px 0 0 var(--glass-edge);
       z-index: 11;
     }
 
@@ -123,11 +134,10 @@
       position: fixed; top: 0; left: 0; bottom: 0;
       width: var(--sidebar-w); max-width: 85vw;
       display: flex; flex-direction: column;
-      background: var(--glass-fill-strong);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border-right: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow), 4px 0 24px rgba(29, 78, 216, 0.08);
+      background: var(--glass-tint-strong);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      box-shadow: var(--glass-shadow), inset -1px 0 0 var(--glass-edge);
       transform: translateX(-100%);
       transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
       z-index: 50;
@@ -247,10 +257,10 @@
       flex-shrink: 0;
       display: flex; align-items: center; gap: 0.5rem;
       padding: 0.65rem 1.1rem;
-      background: var(--glass-fill);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border-bottom: 1px solid var(--glass-border);
+      background: var(--glass-tint);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      box-shadow: inset 0 -1px 0 var(--glass-edge);
       position: relative; z-index: 10;
     }
     .topbar-title {
@@ -264,11 +274,13 @@
       display: flex; align-items: center; gap: 0.35rem;
       padding: 0.32rem 0.7rem; font: inherit;
       font-size: 0.77rem; font-weight: 600; color: var(--text-dim);
-      background: var(--glass-fill);
-      border: 1px solid var(--glass-border); border-radius: 99px;
+      background: var(--glass-tint);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-solid); border-radius: 99px;
       cursor: pointer; transition: all var(--transition);
     }
-    .lang-toggle:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .lang-toggle:hover { color: var(--accent); background: var(--surface-hover); }
     .lang-toggle svg { width: 13px; height: 13px; }
 
     /* ─── Chat scroll area ────────────────────────────────── */
@@ -307,7 +319,7 @@
       width: 100%; height: 100%;
       border-radius: 50%;
       object-fit: contain;
-      background: var(--glass-fill-strong);
+      background: var(--glass-tint-strong);
       border: none;
       box-shadow: none;
       filter: none;
@@ -422,10 +434,10 @@
     .msg-content em { font-style: italic; }
     .msg-content .diagram-wrap {
       margin: 0.75rem 0;
-      background: var(--glass-fill-strong);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border);
+      background: var(--glass-tint-strong);
+      backdrop-filter: blur(18px) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(18px) saturate(var(--glass-saturate));
+      border: 1px solid var(--glass-edge);
       border-radius: var(--radius-lg);
       overflow: hidden;
       box-shadow: var(--glass-shadow);
@@ -442,13 +454,13 @@
     .diagram-actions {
       display: flex; justify-content: flex-end; gap: 0.35rem;
       padding: 0.35rem 0.6rem 0.55rem;
-      border-top: 1px solid var(--glass-border);
+      border-top: 1px solid var(--border);
     }
     .diagram-dl {
       font: inherit; font-size: 0.72rem; font-weight: 600;
       padding: 0.25rem 0.55rem; border-radius: 99px;
       border: 1px solid var(--border-solid);
-      background: var(--bg); color: var(--text-dim);
+      background: var(--glass-tint); color: var(--text-dim);
       cursor: pointer;
     }
     .diagram-dl:hover { color: var(--accent); border-color: var(--accent); }
@@ -468,7 +480,7 @@
     }
     .diagram-fallback {
       padding: 1rem 1.05rem 0.9rem;
-      border-top: 1px solid var(--glass-border);
+      border-top: 1px solid var(--border);
     }
     .diagram-fallback-title {
       margin: 0 0 0.65rem;
@@ -503,8 +515,8 @@
       line-height: 1.35;
       padding: 0.32rem 0.62rem;
       border-radius: 999px;
-      background: var(--glass-fill);
-      border: 1px solid var(--glass-border);
+      background: var(--glass-tint);
+      border: 1px solid var(--border-solid);
       color: var(--text-soft);
     }
     @media (prefers-reduced-motion: reduce) {
@@ -621,16 +633,15 @@
     .form-area {
       flex-shrink: 0;
       padding: 0.75rem 1.25rem 1rem;
-      background: linear-gradient(to top, var(--glass-fill-strong) 70%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--glass-border);
+      background: linear-gradient(to top, var(--glass-tint-strong) 55%, transparent);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
       position: relative; z-index: 10;
     }
     .form-area::before {
       content: ""; pointer-events: none;
-      position: absolute; top: -40px; left: 0; right: 0; height: 40px;
-      background: linear-gradient(to bottom, transparent, rgba(88, 144, 240, 0.06));
+      position: absolute; top: -48px; left: 0; right: 0; height: 48px;
+      background: linear-gradient(to bottom, transparent, rgba(214, 230, 255, 0.35));
     }
     .form-inner {
       max-width: 720px; margin: 0 auto;
@@ -640,7 +651,9 @@
     .file-chosen-bar {
       display: none; align-items: center; gap: 0.35rem;
       padding: 0.35rem 0.75rem; margin-bottom: 0.45rem;
-      background: var(--glass-fill); border: 1px solid var(--glass-border);
+      background: var(--glass-tint); border: 1px solid var(--glass-edge);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-radius: var(--radius); font-size: 0.78rem; color: var(--text-dim);
       max-width: 100%;
     }
@@ -679,26 +692,30 @@
     .form-box {
       display: flex; align-items: flex-end; gap: 0.4rem;
       padding: 0.6rem 0.6rem 0.6rem 0.75rem;
-      background: var(--glass-fill-strong);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border: 1px solid var(--glass-border);
+      background: var(--glass-tint-strong);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border: 1px solid var(--glass-edge);
       border-radius: var(--radius-lg);
       box-shadow: var(--glass-shadow);
-      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      transition: box-shadow var(--transition), background var(--transition);
     }
     .form-box:focus-within {
-      border-color: var(--logo-blue);
-      background: var(--glass-fill-strong);
-      box-shadow: 0 4px 28px rgba(88, 144, 240, 0.18), 0 0 0 3px rgba(88, 144, 240, 0.14);
+      background: rgba(222, 236, 255, 0.82);
+      box-shadow: var(--glass-shadow), 0 0 0 1px rgba(255, 255, 255, 0.85) inset;
     }
     .form-box.drop-active {
-      border-color: var(--logo-blue);
       background: var(--accent-soft2);
-      box-shadow: 0 0 0 3px var(--accent-soft), var(--glass-shadow);
+      box-shadow: var(--glass-shadow);
     }
     @media (prefers-color-scheme: dark) {
-      .form-box:focus-within { box-shadow: 0 4px 28px rgba(88, 144, 240, 0.22), 0 0 0 3px rgba(88, 144, 240, 0.16); }
+      .form-box:focus-within {
+        background: rgba(40, 62, 102, 0.78);
+        box-shadow: var(--glass-shadow), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      }
+      .form-area::before {
+        background: linear-gradient(to bottom, transparent, rgba(28, 45, 78, 0.45));
+      }
     }
 
     .form-input-wrap { flex: 1; min-width: 0; }
@@ -715,8 +732,8 @@
     .form-btn {
       display: flex; align-items: center; justify-content: center;
       width: 36px; height: 36px; min-width: 36px; min-height: 36px;
-      background: var(--glass-fill);
-      border: 1px solid var(--glass-border); border-radius: 99px;
+      background: var(--glass-tint);
+      border: 1px solid var(--glass-edge); border-radius: 99px;
       color: var(--text-dim); cursor: pointer; flex-shrink: 0;
       transition: all var(--transition); touch-action: manipulation;
     }
