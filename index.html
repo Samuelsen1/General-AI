@@ -27,6 +27,9 @@
       --glass-blur: 24px;
       --glass-saturate: 1.15;
       --glass-shadow: 0 12px 40px rgba(29, 78, 216, 0.055);
+      --chrome-frost: rgba(255, 255, 255, 0.52);
+      --chrome-blur: 12px;
+      --chrome-hairline: rgba(15, 23, 42, 0.06);
       --text: #0b1120;
       --text-soft: #111827;
       --text-dim: #4b5563;
@@ -58,6 +61,9 @@
         --glass-blur: 26px;
         --glass-saturate: 1.1;
         --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.34);
+        --chrome-frost: rgba(12, 20, 38, 0.62);
+        --chrome-blur: 14px;
+        --chrome-hairline: rgba(255, 255, 255, 0.06);
         --text: #e5e7eb;
         --text-soft: #e5e7eb;
         --text-dim: #9ca3af;
@@ -257,10 +263,10 @@
       flex-shrink: 0;
       display: flex; align-items: center; gap: 0.5rem;
       padding: 0.65rem 1.1rem;
-      background: var(--glass-tint);
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      box-shadow: inset 0 -1px 0 var(--glass-edge);
+      background: var(--chrome-frost);
+      backdrop-filter: blur(var(--chrome-blur));
+      -webkit-backdrop-filter: blur(var(--chrome-blur));
+      border-bottom: 1px solid var(--chrome-hairline);
       position: relative; z-index: 10;
     }
     .topbar-title {
@@ -274,13 +280,11 @@
       display: flex; align-items: center; gap: 0.35rem;
       padding: 0.32rem 0.7rem; font: inherit;
       font-size: 0.77rem; font-weight: 600; color: var(--text-dim);
-      background: var(--glass-tint);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-solid); border-radius: 99px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--chrome-hairline); border-radius: 99px;
       cursor: pointer; transition: all var(--transition);
     }
-    .lang-toggle:hover { color: var(--accent); background: var(--surface-hover); }
+    .lang-toggle:hover { color: var(--accent); background: var(--panel-white); }
     .lang-toggle svg { width: 13px; height: 13px; }
 
     /* ─── Chat scroll area ────────────────────────────────── */
@@ -633,13 +637,19 @@
     .form-area {
       flex-shrink: 0;
       padding: 0.75rem 1.25rem 1rem;
-      background: linear-gradient(to top, var(--panel-white) 62%, transparent);
+      background: transparent;
       position: relative; z-index: 10;
     }
+    /* Short fade above composer — not a full frosted slab */
     .form-area::before {
       content: ""; pointer-events: none;
-      position: absolute; top: -48px; left: 0; right: 0; height: 48px;
-      background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.92));
+      position: absolute; top: -36px; left: 0; right: 0; height: 36px;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(255, 255, 255, 0.35) 55%,
+        rgba(255, 255, 255, 0.7) 100%
+      );
     }
     .form-inner {
       max-width: 720px; margin: 0 auto;
@@ -707,16 +717,25 @@
       box-shadow: 0 0 0 3px var(--accent-soft2), 0 4px 24px rgba(29, 78, 216, 0.06);
     }
     @media (prefers-color-scheme: dark) {
+      .topbar { background: var(--chrome-frost); }
+      .lang-toggle {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: var(--chrome-hairline);
+        color: var(--text-soft);
+      }
+      .lang-toggle:hover { background: rgba(255, 255, 255, 0.18); color: var(--accent); }
       .form-box,
       .form-box:focus-within,
       .form-box.drop-active {
         background: var(--panel-white);
       }
-      .form-area {
-        background: linear-gradient(to top, rgba(255, 255, 255, 0.97) 62%, transparent);
-      }
       .form-area::before {
-        background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.9));
+        background: linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(12, 20, 38, 0.25) 55%,
+          rgba(12, 20, 38, 0.45) 100%
+        );
       }
       .form-box #input { color: #0b1120; }
       .form-box #input::placeholder { color: #6b7280; }
